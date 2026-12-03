@@ -1,4 +1,5 @@
 import os
+import time
 
 from dotenv import load_dotenv
 
@@ -25,11 +26,33 @@ def ask_openai(prompt):
     return r.output_text
 
 
+# The first model comes from MODELS above. The other two are backups
+# ("latest" names always point to a current model).
+GEMINI_MODELS = [MODELS["gemini"], "gemini-flash-latest", "gemini-flash-lite-latest"]
+
+
 def ask_gemini(prompt):
     from google import genai
-    r = genai.Client().models.generate_content(
-        model=MODELS["gemini"], contents=prompt)
-    return r.text
+    client = genai.Client()
+    last_error = None
+    for model in GEMINI_MODELS:
+        for attempt in range(3):
+            try:
+                r = client.models.generate_content(model=model, contents=prompt)
+                if r.text:
+                    return r.text
+                break  # empty answer, try the next model
+            except Exception as e:
+                last_error = e
+                msg = str(e)
+                if "503" in msg or "429" in msg or "UNAVAILABLE" in msg:
+                    wait = 5 * (attempt + 1)
+                    print(f"[ai] {model} is busy, retrying in {wait}s...")
+                    time.sleep(wait)
+                    continue
+                print(f"[ai] {model} error: {msg[:120]}")
+                break  # a different kind of error, try the next model
+    raise last_error or RuntimeError("Gemini returned no text")
 
 
 def ask_anthropic(prompt):

@@ -6,8 +6,7 @@ import requests
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP_DIR = os.path.join(ROOT, "victim_app")
-APP_URL = "http://localhost:5000"   # change to 5001 if Person A changed the port
-
+APP_URL = "http://localhost:5001"   
 
 def run_tests():
     """Run pytest inside victim_app and report pass/fail."""
