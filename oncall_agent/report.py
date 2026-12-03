@@ -31,6 +31,8 @@ def write_report(incident, diagnosis, fix_summary, verification, branch=None):
 
 ## Verification
 - Tests passed: {verification['tests']['passed']}
+- Tests fixed by this change: {verification.get('fixed_tests', 'n/a')}
+- Tests still failing (other known bugs): {verification.get('still_failing', 'n/a')}
 - Live health check: {verification['health']}
 
 ~~~
